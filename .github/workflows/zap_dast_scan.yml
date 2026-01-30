@@ -1,21 +1,34 @@
-name: OWASP ZAP DAST Scan
-
+name: ZAP Baseline Scan
+ 
 on:
   push:
     branches: [ "main" ]
+  pull_request:
   workflow_dispatch:
-
+ 
+permissions:
+  contents: read
+  packages: read
+  issues: write
+  security-events: write
+ 
 jobs:
-  zap_scan:
+  zap:
     runs-on: ubuntu-latest
-    name: Scan the web application
+ 
     steps:
-      - name: Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: OWASP ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.10.0
+ 
+      - name: Login to GHCR
+        uses: docker/login-action@v3
         with:
-          target: 'http://testphp.vulnweb.com'
-          rules_file_name: '.zap/rules.tsv'
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+ 
+      - name: Run ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: 'http://testphp.vulnweb.com/'
           cmd_options: '-a'
